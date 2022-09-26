@@ -4,7 +4,7 @@ This Wiki describes the analysis described in the current article in prep. The a
 
 The Wiki Page of Jimenez-Mena et al. contains:
 * [Dataset]
-* [Filtering]
+* [Filtering](https://github.com/BelenJM/denmark-salmon/wiki/Filtering)
 * [Population differentiation]
 * [Introgression]
 * [Effects of the supportive breeding program]
