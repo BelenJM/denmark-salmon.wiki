@@ -75,9 +75,208 @@ vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --exclude-positions 
 ```
 # Calculate the missingness levels per-individual basis:
 vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --missing-indv --out 5e2.gatk4_laks_onTarget_lociControl
+```
+
+We use R to inspect the file
+```
+# Packages needed:
+library(SNPRelate)
+library(gdsfmt)
+library(ggplot2)
+#install.packages("devtools")
+#library(devtools) # needed to install SNPRelate
+#install.packages("BiocManager") # needed to install SNPRelate
+#BiocManager::install(c("SNPRelate", "qvalue"))
+#install.packages("dartR")
+library(dartR)
+#install.packages("vcfR")
+library(vcfR)
+library("adegenet")
+require(genetics)
+require(pegas)
+
+# working directory
+setwd("C:/Users/bmen/Desktop/salmon")
+
+# open file
+adeg_vcf <- read.vcfR("5e2.gatk4_laks_onTarget_lociControl.recode.vcf")
+adeg_genind <- vcfR2genind(adeg_vcf)
+indNames(adeg_genind)
+names <- row.names(adeg_genind$tab)
+
+# pop name
+names_pop <- read.table("indiv_5e2_wPop.txt")
+adeg_genind$pop <- as.factor(names_pop$V2)
+
+# first PCA
+# comments: 3 main clusters, the foreign, the old danish and the new danish
+# some individuals from the Danish pop are clustering with the foreign pop
+adeg_pca <- scaleGen(adeg_genind, NA.method="mean",scale=FALSE)
+pca.adeg_pca <- dudi.pca(adeg_pca, scale=FALSE, nf = 10,scannf = F)
+s.class(pca.adeg_pca$li, fac=adeg_genind@pop, col=funky(25),cpoint=1)
+s.class(pca.adeg_pca$li,fac=adeg_genind@pop,  xax=1, yax=2,
+        col=transp(funky(25),.9),
+        axesel=FALSE, cstar=0,
+        cpoint=1)
+add.scatter.eig(pca.adeg_pca$eig[1:50],3,1,2, ratio=.2)
+
+# which individuals are clustering with the foreign pops?
+# detect those individuals by using their coordinates in PC1
+hist(pca.adeg_pca$li[,1], breaks=100)
+indiv_exclude <- which(pca.adeg_pca$li[,1]<=-5) # & pca.adeg_pca$li[,1]<=-3)
+indiv_exclude
+# exclude the individuals
+adeg_genind_noForeign <- adeg_genind[-c(indiv_exclude),] # filter the matrix: individuals are rows and loci are columns
+adeg_genind_noForeign@pop <- adeg_genind@pop[-c(indiv_exclude)]
+
+# include only Foreign
+adeg_genind_onlyForeign <- adeg_genind[c(indiv_exclude),]
+adeg_genind_onlyForeign@pop <- adeg_genind_onlyForeign@pop[c(indiv_exclude)]
+
+#which individuals are those?
+indNames(adeg_genind[c(indiv_exclude)])
+# replot the PCA (go above)
+# also replot the population:
+
+length(adeg_genind@pop)
+length(adeg_genind_noForeign@pop)
+length(adeg_genind_onlyForeign@pop)
+
+# DAPC to see if there is a different clustering with all pop
+# dapc
+grp <- find.clusters(adeg_genind, max.n.clust=12, n.pca=200)
+10 
+# perform DAPC
+dapc1 <- dapc(adeg_genind, grp$grp, n.pca = 2, n.da=2)#group by cluster
+# plot
+scatter(dapc1, posi.da="none", bg="white")
+# get eigenvalues to see how much of the variation between groups is explained by the first axi
+dapc1$eig[1]/sum(dapc1$eig)
+dapc1$eig[2]/sum(dapc1$eig)
+col <- as.numeric(grp$grp)
+popgrp <- cbind(col,as.character(adeg_genind@pop))
+head(popgrp)
+table(popgrp[,2])
+popgrp
+
+# DAPC to see if there is a different clustering with only Danish pop
+# dapc
+grp <- find.clusters(adeg_genind_noForeign, max.n.clust=12, n.pca=200)
+6 
+# perform DAPC
+dapc1 <- dapc(adeg_genind_noForeign, grp$grp, n.pca = 2, n.da=2)#group by cluster
+# plot
+scatter(dapc1, posi.da="none", bg="white")
+col <- as.numeric(grp$grp)
+popgrp <- cbind(col,as.character(adeg_genind_noForeign@pop))
+head(popgrp)
+popgrp
+
+# DAPC to see if there is a different clustering with only Danish pop
+# dapc
+grp <- find.clusters(adeg_genind_onlyForeign, max.n.clust=12, n.pca=200)
+5 # although the BIC plot shows me there should be 4-5
+# perform DAPC
+dapc1 <- dapc(adeg_genind_onlyForeign, grp$grp, n.pca = 2, n.da=2)#group by cluster
+# plot
+scatter(dapc1, posi.da="none", bg="white")
+col <- as.numeric(grp$grp)
+popgrp <- cbind(col,as.character(adeg_genind_onlyForeign@pop))
+head(popgrp)
+popgrp
+
+# Select only historical pop:
+require(dartR)
+require(rlang)
+# convert genind to genlight
+adeg_genlight <- gi2gl(adeg_genind, parallel = TRUE)
+adeg_genlight@pop
+adeg_genlight<- gl.recalc.metrics(adeg_genlight) # first calculate the metrics into the @other slot for gl.filter.callrate to work...
+adeg_genlight_onlyHist <- gl.keep.pop(adeg_genlight, pop.list=c("SK1913","SK1930early","SK1930late","SK1940","SK1950","SK1990","SK1999","SN1913","ST1913","ST1936","ST1940","ST1950","VA1913","VA1947"), recalc = FALSE, mono.rm = TRUE, v = 2)
+
+# PCA
+genind_igen <- gl2gi(adeg_genlight_onlyHist, v = 1)
+adeg_pca <- scaleGen(genind_igen, NA.method="mean",scale=FALSE)
+pca.adeg_pca <- dudi.pca(adeg_pca, scale=FALSE, nf = 10,scannf = F)
+
+library("factoextra")
+pca1 <- fviz_pca_ind(pca.adeg_pca,axes=c(1,2),label="none",habillage=adeg_genlight_onlyHist@pop,
+                     legend.title ="Populations",mean.point=F,pointsize=2,addEllipses = F, # Concentration ellipses
+                     ellipse.type = "confidence", ellipse.level=0.99)
+pca1 + scale_color_manual(values=c(256,259,103,636,650,641,571,552,131,68,73,78,96,96))+
+  theme_minimal()+
+  #xlim(-1,1.5)+
+  scale_shape_manual(values=c(16,16,16,16,16,16,16,16,17,18,18,18,18,15))
+
+# take out the control individuals from SK1913
+hist(pca.adeg_pca$li[,2], breaks=100)
+indiv_exclude <- which(pca.adeg_pca$li[,2]<=-10)
+ind <- indNames(adeg_genlight_onlyHist[c(indiv_exclude)])
+indiv_exclude_minus1 <- c(1:(length(indiv_exclude)-1))
+# exclude the individuals
+adeg_genind_onlyHist_removed <- adeg_genlight_onlyHist[-c(indiv_exclude_minus1),] # filter the matrix: individuals are rows and loci are columns
+adeg_genind_onlyHist_removed@pop <- adeg_genlight_onlyHist@pop[-c(indiv_exclude_minus1)]
+adeg_genind_onlyHist_removed@ind.names
+
+adeg_genind_onlyHist <- gl.drop.ind(adeg_genlight_onlyHist, ind, recalc = FALSE, mono.rm = TRUE, v = 2)
+
+# PCA
+genind_igen <- gl2gi(adeg_genind_onlyHist, v = 1)
+adeg_pca <- scaleGen(genind_igen, NA.method="mean",scale=FALSE)
+pca.adeg_pca <- dudi.pca(adeg_pca, scale=FALSE, nf = 10,scannf = F)
+pca1 <- fviz_pca_ind(pca.adeg_pca,axes=c(1,2),label="none",habillage=genind_igen@pop,
+                     legend.title ="Populations",mean.point=F,pointsize=2,addEllipses = F, # Concentration ellipses
+                     ellipse.type = "confidence", ellipse.level=0.99)
+pca1 + scale_color_manual(values=c(256,259,103,636,650,641,571,552,131,68,73,78,96,98))+
+  theme_minimal()+
+  #xlim(-1,1.5)+
+  scale_shape_manual(values=c(16,16,16,16,16,16,16,17,18,18,18,18,15,19))
+
+
+# DAPC to see if there is a different clustering with only Danish pop
+# dapc
+grp <- find.clusters(adeg_genind_onlyHist, max.n.clust=12, n.pca=200)
+3 # although the BIC plot shows me there should be 4-5
+# perform DAPC
+dapc1 <- dapc(adeg_genind_onlyHist, grp$grp, n.pca = 2, n.da=2)#group by cluster
+# plot
+scatter(dapc1, posi.da="none", bg="white")
+col <- as.numeric(grp$grp)
+popgrp <- cbind(col,as.character(adeg_genind_onlyForeign@pop))
+head(popgrp)
+popgrp
+
+# so far we have not filtered for missing data
+# let's have a look at the missing data per pop
+# for that, through vcftools we looked at it
+# from the vcf file "5e2."
+miss <- read.table("5e2.gatk4_laks_onTarget_lociControl.imiss", header=T)
+# removed an individual by hand "SK_91_151_HFGGJBBXY	2368	0	2368	1" from "miss"
+# because then the names_pop does not work: when importing the vcf into R it automatically
+# gets rid of an individual without data...
+head(miss)
+miss_pop <- cbind(miss, names_pop$V2)
+length(names_pop[,2])
+length(miss[,1])
+
+require(ggplot2)
+ggplot(as.data.frame(miss_pop), aes(x = miss_pop$`names_pop$V2`, y = miss_pop$F_MISS, fill = miss_pop$`names_pop$V2`)) +
+  geom_boxplot() + xlab("Population") + ylab("% of missing data") +
+  theme(text = element_text(size = 15))+coord_flip()
+
+# How many individuals have more than 25% of missing data?
+ind_less25 <- miss_pop[which(miss_pop$F_MISS>0.25),] # 47 individuals
+length(ind_less25[,1])
+```
+
+We remove those with VCFtools:
+```
 # Remove individuals with more than 25% of missingness
 vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --remove indiv_more25miss --recode-INFO-all --out 5e3.gatk4_laks_onTarget_indLess25miss --recode
 ```
+
+# remove controls with vcftools (5 individuals)
+
 
 We removed the control individuals
 ```
