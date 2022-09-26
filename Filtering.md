@@ -64,9 +64,25 @@ We inspected individuals through a first PCA and investigated them using NCBI-BL
 ```
 vcftools --vcf 5b.gatk4_laks_onTarget_dp3.recode.vcf --remove trout --recode-INFO-all --out 5c.gatk4_laks_onTarget_noTrout --recode
 ```
-d:
 
-e:
+Filter for no diverse loci:
+```
+# Obtain nucleotide diversity for each loci:
+vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --out 5d.gatk4_laks_onTarget_noBreeding --site-pi
+# Filter out the non-diverse loci:
+vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --exclude-positions 5c.noDiverseLoci --recode-INFO-all --out 5e.gatk4_laks_onTarget_noBreedingAlldiverse --recode
+```
+```
+# Calculate the missingness levels per-individual basis:
+vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --missing-indv --out 5e2.gatk4_laks_onTarget_lociControl
+# Remove individuals with more than 25% of missingness
+vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --remove indiv_more25miss --recode-INFO-all --out 5e3.gatk4_laks_onTarget_indLess25miss --recode
+```
+
+We removed the control individuals
+```
+vcftools --vcf 5e3.gatk4_laks_onTarget_indLess25miss.recode.vcf --remove controlsALL --recode-INFO-all --out 5e4.gatk4_laks_onTarget_noContr --recode
+```
 
 We calculated hwe and filtered out loci with > 0.5 of He
 ```
