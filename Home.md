@@ -6,8 +6,8 @@ The Wiki Page of Jimenez-Mena et al. contains:
 * [Datasets](https://github.com/BelenJM/denmark-salmon/wiki/1.-Datasets)
 * [Filtering](https://github.com/BelenJM/denmark-salmon/wiki/2.-Filtering)
 * [Population differentiation](https://github.com/BelenJM/denmark-salmon/wiki/3.-Population-differentiation)
-* [Introgression](https://github.com/BelenJM/denmark-salmon/wiki/4.-Assignment)
 * [Effects of the supportive breeding program]
+* [Introgression](https://github.com/BelenJM/denmark-salmon/wiki/5.-Introgression)
 * [Local adaptation]
 * [Genetic diversity]
 * [Effective population size]
