@@ -1,6 +1,6 @@
 ## PCA
 First PCA using "dataset 1":
-´´´
+```
 # Read the file
 vcf5e5 <- read.vcfR("5e5.gatk4_laks_onTarget_lociKeepHo0.5.recode.vcf")
 vcf5e5_genind <- vcfR2genind(vcf5e5)
@@ -31,4 +31,4 @@ pca1 + scale_color_manual(values=c(256,259,103,636,650,641,571,552,131,68,73,78,
                               15,
                               23,23,23,23,23,23,23,
                               20,20,20,20,20,20))
-´´´
+```
