@@ -72,10 +72,6 @@ vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --out 5d.gatk4_laks_
 # Filter out the non-diverse loci:
 vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --exclude-positions 5c.noDiverseLoci --recode-INFO-all --out 5e.gatk4_laks_onTarget_noBreedingAlldiverse --recode
 ```
-```
-# Calculate the missingness levels per-individual basis:
-vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --missing-indv --out 5e2.gatk4_laks_onTarget_lociControl
-```
 
 We use R to inspect the file
 ```
@@ -245,7 +241,16 @@ col <- as.numeric(grp$grp)
 popgrp <- cbind(col,as.character(adeg_genind_onlyForeign@pop))
 head(popgrp)
 popgrp
+```
 
+We explored the levels of missing data going back to VCFtools:
+```
+# Calculate the missingness levels per-individual basis:
+vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --missing-indv --out 5e2.gatk4_laks_onTarget_lociControl
+```
+
+Reading the output in R, we can do some exploration and filtering:
+```
 # so far we have not filtered for missing data
 # let's have a look at the missing data per pop
 # for that, through vcftools we looked at it
@@ -263,15 +268,12 @@ require(ggplot2)
 ggplot(as.data.frame(miss_pop), aes(x = miss_pop$`names_pop$V2`, y = miss_pop$F_MISS, fill = miss_pop$`names_pop$V2`)) +
   geom_boxplot() + xlab("Population") + ylab("% of missing data") +
   theme(text = element_text(size = 15))+coord_flip()
-```
-
-We explored the levels of missing data:
-```
 # How many individuals have more than 25% of missing data?
 ind_less25 <- miss_pop[which(miss_pop$F_MISS>0.25),] # 47 individuals
 length(ind_less25[,1])
 ```
-and proceeded to remove those with VCFtools:
+
+We proceed to remove those with VCFtools:
 ```
 # Remove individuals with more than 25% of missingness
 vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --remove indiv_more25miss --recode-INFO-all --out 5e3.gatk4_laks_onTarget_indLess25miss --recode
