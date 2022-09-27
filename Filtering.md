@@ -287,4 +287,92 @@ We calculated Hardy-Weinberg equilibrium levels and filtered out loci with > 0.5
 vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --hardy --out 5e4.gatk4_laks_onTarget_noContr
 ```
 
+```
+# Fis per locus
+# For that, we have a look at the HW test data from VCFtools
+# vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --hardy --out 5e4.gatk4_laks_onTarget_noContr
+hw <- read.table("5e4.gatk4_laks_onTarget_noContr.hwe", header=T, sep=c("\t", "/"))
+head(hw)
 
+library(stringr)
+hw_df <- as.data.frame(hw)
+x <- str_split_fixed(hw_df$OBS.HOM1.HET.HOM2., "/", 3)
+colnames(x) <- c("obsHOM1","obsHET","obsHOM2")
+head(x)
+hw2 <- cbind(hw, x)
+head(hw2)
+hw2$obsHOM1 <- as.numeric(as.character(hw2$obsHOM1))
+hw2$obsHOM2 <- as.numeric(as.character(hw2$obsHOM2))
+hw2$obsHET <- as.numeric(as.character(hw2$obsHET))
+
+# number of individuals
+hw2$N <- as.numeric(hw2$obsHOM1)+as.numeric(hw2$obsHET)+as.numeric(hw2$obsHOM2)
+head(N)
+head(hw2)
+
+# frequency of homozygous and heterozygous
+hw2$propObsHOM1 <- hw2$obsHOM1/hw2$N
+hw2$propObsHOM2 <- hw2$obsHOM2/hw2$N
+hw2$propObsHET<- hw2$obsHET/hw2$N
+head(hw2)
+# freq of p and q
+# p
+hw2$freq_p <- ((2*hw2$obsHOM1)+(hw2$obsHET))/(2*hw2$N)
+head(hw2)
+# q
+hw2$freq_q <- ((2*hw2$obsHOM2)+(hw2$obsHET))/(2*hw2$N)
+head(hw2)
+# 2pq
+hw2$freq2pq <- 2*(hw2$freq_p)*(hw2$freq_q)
+
+# expected Homozygous and heterozygous
+hw2$expHOM1 <- ((hw2$freq_p)**2)*hw2$N
+hw2$expHOM2 <- ((hw2$freq_q)**2)*hw2$N
+hw2$expHET <- (hw2$freq2pq)*hw2$N
+head(hw2)
+
+
+# Fis
+hw2$Fis <- (hw2$freq2pq-hw2$propObsHET)/hw2$freq2pq
+head(hw2)
+hist(hw2$Fis, breaks=100)
+length(hw2[hw2$Fis<(-0.5),1]) # how many loci with less than -0.5
+loci_fis <- hw2[hw2$Fis<(-0.5),c(1:2)] # how many loci with less than -0.5
+head(loci_fis)
+
+# obs He vs exp
+plot(hw2$propObsHET,hw2$freq2pq)
+
+# two options to filter out SNPs based on weird patterns of Fis:
+# 1. is to just look at Fis and take out loci with Fis<0.5 (not chosen option)
+# save loci with Fis < 0.5
+# write.table(loci_fis, "loci_fis")
+# try different Fis values, and see which value of Fis is threshold 
+# for not having weird Hobs loci
+loci_noFis <- hw2[hw2$Fis>(-0.1),]
+plot(loci_noFis$propObsHET,loci_noFis$freq2pq)
+length(loci_noFis[,1])
+hist(loci_noFis$Fis, breaks=100)
+max(loci_noFis$propObsHET)
+max(loci_noFis$Fis)
+
+# 2. filter for weird observed Homozygosity (obsHo>0.5) (chosen option)
+fis2 <- hw2[hw2$propObsHET<0.5,]
+hist(fis2$Fis, breaks=100)
+length(fis2[,1])
+max(fis2$Fis)
+min(fis2$Fis)
+plot(fis2$propObsHET,fis2$freq2pq)
+# save those loci 
+loci_hobs0.5 <- hw2[hw2$propObsHET<0.5,c(1:2)]
+length(loci_hobs0.5[,1]) # 2194 SNPs to keep
+length(hw2[,1])
+# save loci
+write.table(loci_hobs0.5, "loci_hetObs")
+```
+
+We filter those SNPs out with VCFtools as above, and we can read the final file in R:
+```
+# NEW VCF
+vcf5e5 <- read.vcfR("5e5.gatk4_laks_onTarget_lociKeepHo0.5.recode.vcf")
+```
