@@ -263,27 +263,26 @@ require(ggplot2)
 ggplot(as.data.frame(miss_pop), aes(x = miss_pop$`names_pop$V2`, y = miss_pop$F_MISS, fill = miss_pop$`names_pop$V2`)) +
   geom_boxplot() + xlab("Population") + ylab("% of missing data") +
   theme(text = element_text(size = 15))+coord_flip()
+```
 
+We explored the levels of missing data:
+```
 # How many individuals have more than 25% of missing data?
 ind_less25 <- miss_pop[which(miss_pop$F_MISS>0.25),] # 47 individuals
 length(ind_less25[,1])
 ```
-
-We remove those with VCFtools:
+and proceeded to remove those with VCFtools:
 ```
 # Remove individuals with more than 25% of missingness
 vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --remove indiv_more25miss --recode-INFO-all --out 5e3.gatk4_laks_onTarget_indLess25miss --recode
 ```
 
-# remove controls with vcftools (5 individuals)
-
-
-We removed the control individuals
+We also remove the control individuals with vcftools (5 individuals):
 ```
 vcftools --vcf 5e3.gatk4_laks_onTarget_indLess25miss.recode.vcf --remove controlsALL --recode-INFO-all --out 5e4.gatk4_laks_onTarget_noContr --recode
 ```
 
-We calculated hwe and filtered out loci with > 0.5 of He
+We calculated Hardy-Weinberg equilibrium levels and filtered out loci with > 0.5 of Heterozygosity (He):
 ```
 vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --hardy --out 5e4.gatk4_laks_onTarget_noContr
 ```
