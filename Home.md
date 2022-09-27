@@ -3,7 +3,7 @@
 This Wiki describes the analysis described in the current article in prep. The analysis have been carried out at two clusters, Computerome and GenomeDK, as well as local laptops when feasible.
 
 The Wiki Page of Jimenez-Mena et al. contains:
-* [Dataset]
+* [Dataset](https://github.com/BelenJM/denmark-salmon/wiki/Dataset)
 * [Filtering](https://github.com/BelenJM/denmark-salmon/wiki/Filtering)
 * [Population differentiation]
 * [Introgression]
