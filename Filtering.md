@@ -371,8 +371,20 @@ length(hw2[,1])
 write.table(loci_hobs0.5, "loci_hetObs")
 ```
 
-We filter those SNPs out with VCFtools as above, and we can read the final file in R:
+We filter those SNPs out with VCFtools as above, and we can read the final file in R ("dataset 1" as described in the main manuscript).
 ```
-# NEW VCF
+# in VCFtools
+vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --exclude-positions loci_hetObs --recode --recode-INFO-all --out 5e5.gatk4_laks_onTarget_lociKeepHo0.5
+
+# in R, reading the new VCF
 vcf5e5 <- read.vcfR("5e5.gatk4_laks_onTarget_lociKeepHo0.5.recode.vcf")
+```
+
+We prune "dataset 1" to obtain 1 SNP per bait and obtain "dataset 2". We use bcftools for this:
+```
+# After modifying the header adding the contig/chromosome info, prune the file:
+bcftools +prune -l 0.25 -w 800 45e5.gatk4_laks_onTarget_lociKeepHo0.5.recode.vcf -Ov -o 5e6.gatk4_laks_onTarget_prune800
+
+# in R, reading the VCF
+vcf5e6 <- read.vcfR("5e6.gatk4_laks_onTarget_prune800")
 ```
