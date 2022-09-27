@@ -73,7 +73,8 @@ vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --out 5d.gatk4_laks_
 vcftools --vcf 5d.gatk4_laks_onTarget_noBreeding.recode.vcf --exclude-positions 5c.noDiverseLoci --recode-INFO-all --out 5e.gatk4_laks_onTarget_noBreedingAlldiverse --recode
 ```
 
-We use R to inspect the file
+## Inspection of the file:
+We use R to have a first look at the file
 ```
 # Packages needed:
 library(SNPRelate)
@@ -243,6 +244,7 @@ head(popgrp)
 popgrp
 ```
 
+## Missing data
 We explored the levels of missing data going back to VCFtools:
 ```
 # Calculate the missingness levels per-individual basis:
@@ -279,11 +281,13 @@ We proceed to remove those with VCFtools:
 vcftools --vcf 5e2.gatk4_laks_onTarget_lociControl.recode.vcf --remove indiv_more25miss --recode-INFO-all --out 5e3.gatk4_laks_onTarget_indLess25miss --recode
 ```
 
+## Controls:
 We also remove the control individuals with vcftools (5 individuals):
 ```
 vcftools --vcf 5e3.gatk4_laks_onTarget_indLess25miss.recode.vcf --remove controlsALL --recode-INFO-all --out 5e4.gatk4_laks_onTarget_noContr --recode
 ```
 
+## Heterozygosity excess:
 We calculated Hardy-Weinberg equilibrium levels and filtered out loci with > 0.5 of Heterozygosity (He):
 ```
 vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --hardy --out 5e4.gatk4_laks_onTarget_noContr
@@ -382,6 +386,7 @@ vcftools --vcf 5e4.gatk4_laks_onTarget_noContr.recode.vcf --exclude-positions lo
 vcf5e5 <- read.vcfR("5e5.gatk4_laks_onTarget_lociKeepHo0.5.recode.vcf")
 ```
 
+## Independent SNPs:
 We prune "dataset 1" to obtain 1 SNP per bait and obtain "dataset 2". We use bcftools for this:
 ```
 # After modifying the header adding the contig/chromosome info, prune the file:
