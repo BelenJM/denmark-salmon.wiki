@@ -10,7 +10,7 @@ The Wiki Page of Jimenez-Mena et al. contains:
 * [04. Population differentiation](https://github.com/BelenJM/denmark-salmon/wiki/04.-Population-differentiation)
 * [05. Introgression](https://github.com/BelenJM/denmark-salmon/wiki/05.-Introgression)
 * [06. Effect of the supportive breeding program](https://github.com/BelenJM/denmark-salmon/wiki/06.-Effect-of-the-supportive-breeding-program)
-* [07. Local adaptation in original modern populations](https://github.com/BelenJM/denmark-salmon/wiki/07.-Local-adaptation-in-original-modern-populations)
+* [07. Local adaptation in original modern populations](https://github.com/BelenJM/denmark-salmon/wiki/07.-Local-adaptation-in-original-&-modern-populations)
 * [08. Genetic diversity](https://github.com/BelenJM/denmark-salmon/wiki/08.-Genetic-diversity)
 * [09. Effective population size](https://github.com/BelenJM/denmark-salmon/wiki/09.-Effective-population-size)
 * [10. Sea age related loci](https://github.com/BelenJM/denmark-salmon/wiki/10.-Sea-age-related-loci)
