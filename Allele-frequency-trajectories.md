@@ -17,9 +17,9 @@ vcftools --vcf 5e5.SK2008.recode.vcf --freq --out 5e5.SK2008
 # NC_027328.1     41382929        2       48      T:0.916667      C:0.0833333
 ```
 
-After that, I developed a Python script ("select_loci-vcftools.py") that takes those tables from outliers and compare it to the vcftools allele frequencies of all loci. One needs to change inside the script the column number of the chromosome and snp_position as it changes from input to input (fst_ files have one index number as column 0, which is different from the rest). SO line[0] or line[1] for chromosome in the python script. Also, the output needs to be changed as it also prints those information. To call the script, go to a window:  go to the folder (salmon/allele_freq_vcftools) and then:
+After that, I developed a Python script ("select_loci-vcftools.py") that takes those tables from outliers and compare it to the vcftools allele frequencies of all loci. One needs to change inside the script the column number of the chromosome and snp_position as it changes from input to input (fst_ files have one index number as column 0, which is different from the rest). SO line[0] or line[1] for chromosome in the python script. Also, the output needs to be changed as it also prints those information in the plots. To call the script, go to a window:  go to the folder where the script is located and insert three files (input_file), river name and the output name:
 ```
-python    select_loci-vcftools.py    input_file    river_name     output_name
+python    select_loci_freq-vcftools.py    input_file    river_name     output_name
 # As in: python select_loci-vcftools.py fst_1913-1955_2008-2015.txt SK 4.input_SK1913-1955_2008-2015_fst
 #Outputs have the name:
 #1.input_SK1990_2015_pcadapt
