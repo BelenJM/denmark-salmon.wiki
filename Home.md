@@ -14,5 +14,3 @@ The Wiki Page of Jimenez-Mena et al. contains:
 * [08. Genetic diversity](https://github.com/BelenJM/denmark-salmon/wiki/08.-Genetic-diversity)
 * [09. Effective population size](https://github.com/BelenJM/denmark-salmon/wiki/09.-Effective-population-size)
 * [10. Sea age related loci](https://github.com/BelenJM/denmark-salmon/wiki/10.-Sea-age-related-loci)
-* [11. Assignment](https://github.com/BelenJM/denmark-salmon/wiki/11.-Assignment)
-
